@@ -1,0 +1,10 @@
+
+
+1. Port-forward for local access:
+   kubectl port-forward -n ingress-nginx service/ingress-nginx-controller 8080:80
+
+2. Access the application:
+  - Main Application: http://inventory.local:8080
+  - pgAdmin Interface: http://pgadmin.local:8080
+
+

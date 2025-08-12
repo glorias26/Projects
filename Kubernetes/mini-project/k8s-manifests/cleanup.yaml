@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cleanup
+  namespace: mini-project
+spec:
+  schedule: "0 12 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: cleanup
+              image: busybox
+              command: ["/bin/sh", "-c"]
+              args: ["find /logs -type f -mtime +0 -print -exec rm {} \\;"]  #printing logs
+              volumeMounts:
+                - name: logs
+                  mountPath: /logs
+              resources:
+                requests:
+                  memory: "32Mi"
+                  cpu: "25m"
+                limits:
+                  memory: "64Mi"
+                  cpu: "50m"
+          restartPolicy: OnFailure
+          volumes:
+            - name: logs
+              persistentVolumeClaim:
+                claimName: logs-pvc

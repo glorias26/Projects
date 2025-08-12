@@ -1,0 +1,42 @@
+parameters:
+  job_name: ''
+  display_name: ''
+  service_connection: ''
+  DefaultWorkingDirectory: ''
+  terraform_action: ''
+  students_name: ''
+
+jobs:
+- job: ${{ parameters.job_name }}
+  displayName: ${{ parameters.display_name }}
+  pool:
+    name: 'bootcamp_agent'
+  steps:
+  - template: ./terraform-init-validate-steps.yml
+    parameters:
+      service_connection: ${{ parameters.service_connection }}
+      DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}
+
+  - ${{ if ne(parameters.terraform_action, 'validate') }}:
+    - task: AzureCLI@1
+      displayName: 'Terraform ${{ parameters.terraform_action }}'
+      inputs:
+        azureSubscription: ${{ parameters.service_connection }}
+        scriptLocation: 'inlineScript'
+        workingDirectory: ${{ parameters.DefaultWorkingDirectory }}
+        inlineScript: |
+          if [ "${{ parameters.terraform_action }}" = "plan" ]; then
+            echo "Importing existing Key Vault secret to avoid conflicts"
+            terraform import module.key_vault.azurerm_key_vault_secret.admin_password "https://kv-ca626605.vault.azure.net/secrets/admin-password/d22baa2c6ea141d4ad26c6aae2040e4d" || echo "Import failed or resource already imported"
+            mkdir -p plan
+            terraform plan -out="plan/${{ parameters.students_name }}_executionplan.tfplan"
+          else
+            terraform ${{ parameters.terraform_action }}
+          fi
+
+  - ${{ if eq(parameters.terraform_action, 'plan') }}:
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish Terraform Plan'
+      inputs:
+        PathtoPublish: ${{ parameters.DefaultWorkingDirectory }}/plan
+        ArtifactName: ${{ parameters.students_name }}_executionplan

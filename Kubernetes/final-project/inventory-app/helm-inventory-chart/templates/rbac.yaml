@@ -1,0 +1,70 @@
+# ServiceAccount for backend
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backend-sa
+  namespace: gloria-speci-ns
+
+---
+# ServiceAccount for cronjob
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cronjob-sa
+  namespace: gloria-speci-ns
+
+---
+# Role for backend - can access secrets and configmaps
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backend-role
+  namespace: gloria-speci-ns
+rules:
+- apiGroups: [""]
+  resources: ["secrets", "configmaps"]
+  verbs: ["get", "list"]
+
+---
+# Role for cronjob - can access services (to call API)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cronjob-role
+  namespace: gloria-speci-ns
+rules:
+- apiGroups: [""]
+  resources: ["services"]
+  verbs: ["get", "list"]
+
+---
+# RoleBinding for backend
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backend-rolebinding
+  namespace: gloria-speci-ns
+subjects:
+- kind: ServiceAccount
+  name: backend-sa
+  namespace: gloria-speci-ns
+roleRef:
+  kind: Role
+  name: backend-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# RoleBinding for cronjob
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cronjob-rolebinding
+  namespace: gloria-speci-ns
+subjects:
+- kind: ServiceAccount
+  name: cronjob-sa
+  namespace: gloria-speci-ns
+roleRef:
+  kind: Role
+  name: cronjob-role
+  apiGroup: rbac.authorization.k8s.io

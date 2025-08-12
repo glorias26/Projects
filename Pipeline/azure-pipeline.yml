@@ -1,0 +1,51 @@
+name: $(TeamProject)_$(Build.DefinitionName)_$(SourceBranchName)_$(Date:yyyyMMdd)$(Rev:.r)
+
+pool:
+  name: 'bootcamp_agent'
+
+parameters:
+  - name: students_name
+    displayName: Student Name
+    type: string
+    default: Gloria
+  - name: service_connection
+    displayName: Azure Service Connection
+    type: string
+    default: "bootcamp_scn"
+  - name: kubernetes_service_connection
+    displayName: Kubernetes Service Connection
+    type: string
+    default: "kubernetes_scn"
+  - name: DefaultWorkingDirectory
+    displayName: Working Directory
+    type: string
+    default: "$(System.DefaultWorkingDirectory)"
+
+stages:
+- template: ./templates/verify-stage.yml
+  parameters:
+    service_connection: ${{ parameters.service_connection }}
+    kubernetes_service_connection: ${{ parameters.kubernetes_service_connection }}
+    DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}
+
+- template: ./templates/terraform-plan-stage.yml
+  parameters:
+    service_connection: ${{ parameters.service_connection }}
+    DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}
+    students_name: ${{ parameters.students_name }}
+
+- template: ./templates/terraform-deploy-stage.yml
+  parameters:
+    service_connection: ${{ parameters.service_connection }}
+    DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}
+    students_name: ${{ parameters.students_name }}
+
+- template: ./templates/helm-deploy-stage.yml
+  parameters:
+    kubernetes_service_connection: ${{ parameters.kubernetes_service_connection }}
+    DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}
+    
+- template: ./templates/testing-stage.yml
+  parameters:
+    kubernetes_service_connection: ${{ parameters.kubernetes_service_connection }}
+    DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}

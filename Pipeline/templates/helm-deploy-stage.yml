@@ -1,0 +1,15 @@
+parameters:
+  kubernetes_service_connection: ''
+  DefaultWorkingDirectory: ''
+
+stages:
+- stage: HelmDeploy
+  displayName: Helm Deploy Stage
+  dependsOn: TerraformPlan
+  jobs:
+  - template: ./helm-job.yml
+    parameters:
+      job_name: HelmDeploy
+      display_name: Deploy Helm Chart
+      kubernetes_service_connection: ${{ parameters.kubernetes_service_connection }}
+      DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}/Kubernetes/final-project/inventory-app/helm-inventory-chart

@@ -1,0 +1,24 @@
+parameters:
+  service_connection: ''
+  kubernetes_service_connection: ''
+  DefaultWorkingDirectory: ''
+
+stages:
+- stage: Verify
+  displayName: Verify Stage
+  jobs:
+  - template: ./terraform-job.yml
+    parameters:
+      job_name: VerifyTerraform
+      display_name: Verify Terraform
+      service_connection: ${{ parameters.service_connection }}
+      DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}/Terraform/final-project
+      terraform_action: validate
+      students_name: ''
+
+  - template: ./helm-job.yml
+    parameters:
+      job_name: VerifyHelm
+      display_name: Verify Helm
+      kubernetes_service_connection: ${{ parameters.kubernetes_service_connection }}
+      DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}/Kubernetes/final-project/inventory-app/helm-inventory-chart

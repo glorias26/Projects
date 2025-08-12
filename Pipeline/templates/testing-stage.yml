@@ -1,0 +1,15 @@
+parameters:
+  kubernetes_service_connection: ''
+  DefaultWorkingDirectory: ''
+
+stages:
+- stage: Testing
+  displayName: Testing Stage
+  dependsOn: HelmDeploy
+  jobs:
+  - template: ./test-job.yml
+    parameters:
+      job_name: TestDeployment
+      display_name: Test Helm Deployment
+      kubernetes_service_connection: ${{ parameters.kubernetes_service_connection }}
+      DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}

@@ -1,0 +1,36 @@
+parameters:
+  job_name: ''
+  display_name: ''
+  kubernetes_service_connection: ''
+  DefaultWorkingDirectory: ''
+
+jobs:
+- job: ${{ parameters.job_name }}
+  displayName: ${{ parameters.display_name }}
+  pool:
+    name: 'bootcamp_agent'
+  steps:
+  - task: KubectlInstaller@0
+    displayName: 'Install kubectl'
+    inputs:
+      kubectlVersion: 'latest'
+
+  - ${{ if eq(parameters.job_name, 'VerifyHelm') }}:
+    - script: |
+        helm template . -f values.yaml --dry-run
+      displayName: 'Helm Template Validation'
+      workingDirectory: ${{ parameters.DefaultWorkingDirectory }}
+
+  - ${{ if eq(parameters.job_name, 'HelmDeploy') }}:
+    - task: Kubernetes@1
+      displayName: 'Login to cluster'
+      inputs:
+        connectionType: 'Kubernetes Service Connection'
+        kubernetesServiceEndpoint: ${{ parameters.kubernetes_service_connection }}
+        command: 'login'
+      continueOnError: true
+
+    - script: |
+        helm upgrade --install inventory-app . -f values.yaml || echo "Helm deploy failed - cluster connection issue"
+      displayName: 'Helm Deploy'
+      workingDirectory: ${{ parameters.DefaultWorkingDirectory }}

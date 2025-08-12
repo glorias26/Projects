@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input, button { padding: 8px; margin: 5px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .delete-btn { background-color: red; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Inventory Management</h1>
+    
+    <div id="message"></div>
+    
+    <form id="productForm">
+        <input type="text" id="name" placeholder="Product Name" required>
+        <input type="number" id="quantity" placeholder="Quantity" required>
+        <input type="number" id="price" placeholder="Price" step="0.01" required>
+        <button type="submit">Add Product</button>
+        <button type="button" onclick="loadProducts()">Refresh</button>
+    </form>
+    
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        <tbody id="productsBody"></tbody>
+    </table>
+
+    <script>
+        //  ingress will route /api/* to backend
+        const API_BASE = '/api';
+        
+        function showMessage(message) {
+            document.getElementById('message').innerHTML = message;
+            setTimeout(() => document.getElementById('message').innerHTML = '', 3000);
+        }
+        
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/products`);
+                const products = await response.json();
+                const tbody = document.getElementById('productsBody');
+                tbody.innerHTML = '';
+                
+                products.forEach(product => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${product.id}</td>
+                            <td>${product.name}</td>
+                            <td>${product.quantity}</td>
+                            <td>$${product.price}</td>
+                            <td>${product.discontinued ? 'Discontinued' : 'Active'}</td>
+                            <td><button class="delete-btn" onclick="deleteProduct(${product.id})">Delete</button></td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                showMessage('Error loading products: ' + error.message);
+            }
+        }
+        
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const product = {
+                name: document.getElementById('name').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                price: parseFloat(document.getElementById('price').value)
+            };
+            
+            try {
+                await fetch(`${API_BASE}/products`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(product)
+                });
+                showMessage('Product added!');
+                document.getElementById('productForm').reset();
+                loadProducts();
+            } catch (error) {
+                showMessage('Error adding product: ' + error.message);
+            }
+        });
+        
+        async function deleteProduct(id) {
+            try {
+                await fetch(`${API_BASE}/products/${id}`, {method: 'DELETE'});
+                showMessage('Product deleted!');
+                loadProducts();
+            } catch (error) {
+                showMessage('Error deleting product: ' + error.message);
+            }
+        }
+        
+        loadProducts();
+    </script>
+</body>
+</html>

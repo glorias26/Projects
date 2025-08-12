@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: metrics
+  namespace: mini-project
+spec:
+  selector:
+    matchLabels:
+      app: metrics
+  serviceName: "metrics"
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: metrics
+    spec:
+      containers:
+        - name: logger
+          image: busybox
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                echo "$(date) Writing log file" > /logs/log-$(date +%s).txt;
+                sleep 300;
+              done
+          volumeMounts:
+            - name: logs
+              mountPath: /logs
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
+      volumes:
+        - name: logs
+          persistentVolumeClaim:
+            claimName: logs-pvc

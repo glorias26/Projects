@@ -1,0 +1,40 @@
+parameters:
+  service_connection: ''
+  DefaultWorkingDirectory: ''
+  students_name: ''
+
+stages:
+- stage: TerraformDeploy
+  displayName: Terraform Deploy Stage
+  dependsOn: TerraformPlan
+  jobs:
+  - deployment: tf_deploy
+    displayName: Terraform Deploy
+    environment: Gloria
+    pool:
+      name: 'bootcamp_agent'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - template: ./terraform-init-validate-steps.yml
+            parameters:
+              service_connection: ${{ parameters.service_connection }}
+              DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}/Terraform/final-project
+
+          - task: DownloadBuildArtifacts@0
+            displayName: 'Download Terraform Plan'
+            inputs:
+              buildType: current
+              downloadType: single
+              artifactName: ${{ parameters.students_name }}_executionplan
+              downloadPath: '$(System.DefaultWorkingDirectory)/Terraform/final-project'
+
+          - task: AzureCLI@1
+            displayName: 'Terraform Apply'
+            inputs:
+              azureSubscription: ${{ parameters.service_connection }}
+              scriptLocation: 'inlineScript'
+              workingDirectory: ${{ parameters.DefaultWorkingDirectory }}/Terraform/final-project
+              inlineScript: |
+                echo terraform apply -auto-approve "${{ parameters.students_name }}_executionplan/${{ parameters.students_name }}_executionplan.tfplan"

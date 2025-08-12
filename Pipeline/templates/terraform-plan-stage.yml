@@ -1,0 +1,18 @@
+parameters:
+  service_connection: ''
+  DefaultWorkingDirectory: ''
+  students_name: ''
+
+stages:
+- stage: TerraformPlan
+  displayName: Terraform Plan Stage
+  dependsOn: Verify
+  jobs:
+  - template: ./terraform-job.yml
+    parameters:
+      job_name: TerraformPlan
+      display_name: Terraform Plan
+      service_connection: ${{ parameters.service_connection }}
+      DefaultWorkingDirectory: ${{ parameters.DefaultWorkingDirectory }}/Terraform/final-project
+      terraform_action: plan
+      students_name: ${{ parameters.students_name }}

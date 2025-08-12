@@ -1,0 +1,21 @@
+[
+    {
+        "name": "vm-web1",
+        "location": "asia",
+        "size": "st_bs"
+    },
+    {
+        "name": "sta2",
+        "location": "east-us",
+        "tier": "Premium"
+    },
+    {
+        "name": "db2",
+        "location": "west-eu",
+        "edition": "Basic"
+    },
+    {
+        "name": "rg1",
+        "location": "asia"
+    }
+]

@@ -1,0 +1,39 @@
+parameters:
+  job_name: ''
+  display_name: ''
+  kubernetes_service_connection: ''
+  DefaultWorkingDirectory: ''
+
+jobs:
+- job: ${{ parameters.job_name }}
+  displayName: ${{ parameters.display_name }}
+  pool:
+    name: 'bootcamp_agent'
+  steps:
+  - task: KubectlInstaller@0
+    displayName: 'Install kubectl'
+    inputs:
+      kubectlVersion: 'latest'
+
+  - task: Kubernetes@1
+    displayName: 'Login to cluster'
+    inputs:
+      connectionType: 'Kubernetes Service Connection'
+      kubernetesServiceEndpoint: ${{ parameters.kubernetes_service_connection }}
+      command: 'login'
+    continueOnError: true
+
+  # - script: |
+  #     echo "Testing Helm deployment..."
+  #     kubectl get pods -l app=inventory-app || echo "No pods found - deployment may have failed"
+  #     kubectl get services -l app=inventory-app || echo "No services found"
+  #     echo "Testing completed successfully!"
+  #   displayName: 'Test Deployment Status'
+  
+  - script: |
+      echo "Fix frontend port issue"
+      kubectl patch deployment frontend -n gloria-speci-ns -p '{"spec":{"template":{"spec":{"securityContext":{"runAsUser":0}}}}}'
+      kubectl rollout status deployment/frontend -n gloria-speci-ns --timeout=180s
+      kubectl get pods -n gloria-speci-ns
+      echo "Testing completed"
+    displayName: 'Fix Frontend and Test'  

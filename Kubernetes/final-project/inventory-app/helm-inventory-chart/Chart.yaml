@@ -1,0 +1,13 @@
+apiVersion: v2
+name: helm-inventory-chart
+description: A Helm chart for Inventory Management System
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - inventory
+  - flask
+  - postgresql
+  - kubernetes
+maintainers:
+  - name: Gloria
+    email: gloria@gmail.com

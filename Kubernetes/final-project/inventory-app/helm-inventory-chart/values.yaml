@@ -1,0 +1,34 @@
+
+# Frontend Configuration
+frontend:
+  image: glorias26/inventory-frontend:4
+  replicas: 1
+
+# Backend Configuration  
+backend:
+  image: glorias26/inventory-backend:1
+  replicas: 1
+
+# Database Configuration
+postgres:
+  image: postgres:15
+  storage: 1Gi
+
+# pgAdmin Configuration
+pgadmin:
+  image: dpage/pgadmin4
+  email: admin@email.com
+  storage: 500Mi
+
+# CronJob Configuration
+cronjob:
+  image: glorias26/inventory-cleanup:1
+  schedule: "*/2 * * * *"
+
+# Ingress Configuration
+ingress:
+  enabled: true
+  hosts:
+    - inventory.local
+    - localhost
+    - pgadmin.local

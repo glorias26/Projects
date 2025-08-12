@@ -1,0 +1,21 @@
+parameters:
+  service_connection: ''
+  DefaultWorkingDirectory: ''
+
+steps:
+- task: AzureCLI@1
+  displayName: 'Terraform Init'
+  inputs:  
+    azureSubscription: ${{ parameters.service_connection }} 
+    scriptLocation: 'inlineScript'  
+    workingDirectory: ${{ parameters.DefaultWorkingDirectory }} 
+    inlineScript: |  
+      terraform init
+- task: AzureCLI@1  
+  displayName: 'Terraform Validate'
+  inputs:  
+    azureSubscription: ${{ parameters.service_connection }} 
+    scriptLocation: 'inlineScript'  
+    workingDirectory: ${{ parameters.DefaultWorkingDirectory }} 
+    inlineScript: |  
+      terraform validate
